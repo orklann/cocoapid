@@ -50,3 +50,41 @@ NSArray<NSNumber *> *running_pids_for_app_path(NSString *app_path) {
 
     return [fallback_pids copy];
 }
+
+pid_t *running_pids_app_path(const char *app_path, size_t *out_count) {
+    if (out_count) {
+        *out_count = 0;
+    }
+    if (!app_path || app_path[0] == '\0' || !out_count) {
+        return NULL;
+    }
+
+    @autoreleasepool {
+        NSString *ns_path = [NSString stringWithUTF8String:app_path];
+        if (!ns_path) {
+            return NULL;
+        }
+
+        NSArray<NSNumber *> *pids = running_pids_for_app_path(ns_path);
+        NSUInteger count = pids.count;
+        if (count == 0) {
+            return NULL;
+        }
+
+        pid_t *buffer = (pid_t *)malloc(count * sizeof(pid_t));
+        if (!buffer) {
+            return NULL;
+        }
+
+        for (NSUInteger i = 0; i < count; i++) {
+            buffer[i] = (pid_t)[pids[i] intValue];
+        }
+
+        *out_count = (size_t)count;
+        return buffer;
+    }
+}
+
+void running_pids_free(pid_t *pids) {
+    free(pids);
+}
