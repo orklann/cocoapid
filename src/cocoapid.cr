@@ -8,7 +8,7 @@ module CocoaPID
   class CocoaPID
     def running_pids(app_path : String) : Array(Int32)
       count = LibC::SizeT.new(0)
-      ptr = AppPids.running_pids_app_path(app_path.to_unsafe, pointerof(count))
+      ptr = Native.running_pids_app_path(app_path.to_unsafe, pointerof(count))
       return [] of Int32 if ptr.null? || count == 0
 
       begin
