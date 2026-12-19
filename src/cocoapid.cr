@@ -14,7 +14,7 @@ module CocoaPID
       begin
         Array(Int32).new(count.to_i) { |i| ptr[i].to_i32 }
       ensure
-        AppPids.running_pids_free(ptr)
+        Native.running_pids_free(ptr)
       end
     end
   end
